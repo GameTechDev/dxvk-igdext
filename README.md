@@ -87,8 +87,8 @@ against either one depending on which version of Intel's SDK they linked:
 
 Both generations exist side by side so either kind of game finds what it's
 looking for. D3D11 entries actually forward to DXVK; D3D12 entries are
-inert stubs (`GetSupportedVersions` reports zero, `CreateDeviceExtensionContext`
-always fails) kept only because `igdext.lib`'s loader requires the export to
+inert stubs (`GetSupportedVersions` reports a single placeholder version,
+`CreateDeviceExtensionContext` always fails) kept only because `igdext.lib`'s loader requires the export to
 exist at all.
 
 All 38 exports are also listed by name in [Igdext.def](src/dll/Igdext.def),
@@ -120,11 +120,11 @@ the module definition file the linker uses to build the export table.
 | `D3D11CreateDeviceExtensionContext2` | Modern D3D11 (loader-compat) | negotiates version, requires DXVK |
 | `_INTC_D3D11_INT_CreateDeviceExtensionContext` | Modern D3D11 (Internal Extensions) | stub |
 | `D3D12EnumInternalExtensions` | Modern D3D12 | reports zero (correct) |
-| `D3D12GetSupportedVersions2` | Modern D3D12 | stub |
+| `D3D12GetSupportedVersions2` | Modern D3D12 | reports one placeholder version |
 | `_INTC_D3D12_CreateDeviceExtensionContext` | Modern D3D12 | stub |
 | `_INTC_D3D12_CreateDeviceExtensionContext1` | Modern D3D12 | stub |
 | `_INTC_D3D12_CreateDeviceExtensionContext2` | Modern D3D12 | stub |
-| `_INTC_D3D12_GetSupportedVersions` | Modern D3D12 | stub |
+| `_INTC_D3D12_GetSupportedVersions` | Modern D3D12 | reports one placeholder version |
 | `_INTC_D3D12_RegisterApplicationCallbacks` | Modern D3D12 | stub, inert |
 | `D3D12CreateDeviceExtensionContext2` | Modern D3D12 (loader-compat) | stub |
 | `_INTC_D3D12_INT_CreateDeviceExtensionContext` | Modern D3D12 (Internal Extensions) | stub |

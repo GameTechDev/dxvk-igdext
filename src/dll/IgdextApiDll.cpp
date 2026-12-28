@@ -125,6 +125,36 @@ HRESULT D3D11GetSupportedVersions2(
     return E_OUTOFMEMORY;
 }
 
+// D3D12 extensions are not implemented in this repo, but an empty version table is not
+// safe to report: some games take the last entry without checking the count or the result
+// (Assassin's Creed Shadows reads versions[count - 1] and crashes on zero). Report the
+// oldest version instead - InitExtensions still refuses to create a context for it, so
+// no D3D12 extension is ever exposed.
+static HRESULT ReportD3D12PlaceholderVersion(
+    INTCExtensionVersion* pSupportedExtVersions,
+    uint32_t*             pSupportedExtVersionsCount)
+{
+    static constexpr INTCExtensionVersion c_PlaceholderVersion = {EXTENSION_HW_FEATURE_LEVEL_1, EXTENSION_API_VERSION_0, EXTENSION_REVISION_0};
+
+    // Report back number of supported versions
+    if (pSupportedExtVersions == nullptr)
+    {
+        *pSupportedExtVersionsCount = 1;
+
+        return S_OK;
+    }
+    // Return the list of supported extension versions
+    else if (*pSupportedExtVersionsCount == 1)
+    {
+        pSupportedExtVersions[0] = c_PlaceholderVersion;
+
+        return S_OK;
+    }
+
+    // No appropriate size buffer available in pSupportedExtVersions
+    return E_OUTOFMEMORY;
+}
+
 HRESULT _INTC_D3D12_GetSupportedVersions(
     const ID3D12Device*   pDevice,
     INTCExtensionVersion* pSupportedExtVersions,
@@ -141,7 +171,7 @@ HRESULT _INTC_D3D12_GetSupportedVersions(
     INTCExtensionVersionHelper driverExtensionVersion = {0};
 
     // D3D12 extensions are not implemented in this repo - the context always reports
-    // the "no version supported" sentinel, so zero supported versions are ever returned.
+    // the "no version supported" sentinel, so only the placeholder version is returned.
     result = pExtensionContext->GetSupportedVersions(pDevice, &driverExtensionVersion);
 
     delete pExtensionContext;
@@ -151,9 +181,7 @@ HRESULT _INTC_D3D12_GetSupportedVersions(
         return result;
     }
 
-    *pSupportedExtVersionsCount = 0;
-
-    return S_OK;
+    return ReportD3D12PlaceholderVersion(pSupportedExtVersions, pSupportedExtVersionsCount);
 }
 
 HRESULT D3D12GetSupportedVersions2(
@@ -166,11 +194,9 @@ HRESULT D3D12GetSupportedVersions2(
         return E_INVALIDARG;
     }
 
-    // D3D12 extensions are not implemented in this repo - always report zero
-    // supported versions, matching _INTC_D3D12_GetSupportedVersions above.
-    *pSupportedExtVersionsCount = 0;
-
-    return S_OK;
+    // D3D12 extensions are not implemented in this repo - report the same placeholder
+    // version as _INTC_D3D12_GetSupportedVersions above.
+    return ReportD3D12PlaceholderVersion(pSupportedExtVersions, pSupportedExtVersionsCount);
 }
 
 HRESULT _INTC_D3D11_CreateDeviceExtensionContext(
